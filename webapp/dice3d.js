@@ -66,12 +66,18 @@ export const SKINS = {
   neon: { bg: ['#1c1c33', '#07070f'], pip: ['#a8fff7', '#00e5d4'], one: ['#ff9cf0', '#ff2bd6'], metal: 0.1, rough: 0.3, glow: true },
   ice: { bg: ['#f2fdff', '#93d3ec'], pip: ['#1d6fb8', '#0b3d6e'], one: ['#1d6fb8', '#0b3d6e'], metal: 0.1, rough: 0.08, pattern: 'ice' },
   candy: { bg: ['#ffffff', '#ffe9f2'], pip: ['#e3266f', '#9c0f45'], one: ['#e3266f', '#9c0f45'], metal: 0, rough: 0.25, pattern: 'candy' },
-  prism: { bg: ['#f1fbf4', '#b1d9d5'], pip: ['#f6da7b', '#725822'], one: ['#ffaf95', '#9b3455'], metal: 0.12, rough: 0.12, pattern: 'prism', numerals: true },
+  prism: {
+    bg: ['#f1fbf4', '#b1d9d5'], metal: 0.12, rough: 0.12, pattern: 'prism',
+    facePips: [
+      ['#b34365', '#78243e'], ['#2388a5', '#135367'], ['#8660b2', '#553875'],
+      ['#c36629', '#813e16'], ['#827127', '#554713'], ['#237d75', '#124e49'],
+    ],
+  },
   lava: { bg: ['#3b3030', '#161018'], pip: ['#fff9d5', '#ffbd66'], one: WHITE, metal: 0, rough: 0.75, pattern: 'lava' },
-  nebula: { bg: ['#2d235a', '#080e28'], pip: WHITE, metal: 0, rough: 0.24, pattern: 'nebula', numerals: true },
+  nebula: { bg: ['#2d235a', '#080e28'], pip: WHITE, metal: 0, rough: 0.24, pattern: 'nebula' },
   bronze: { bg: ['#d6aa70', '#92603c'], pip: ['#382216', '#21130c'], one: ['#382216', '#21130c'], metal: 0.35, rough: 0.45, pattern: 'bronze' },
   gzhel: { bg: ['#ffffff', '#dbe8f8'], pip: ['#205db0', '#102a68'], one: ['#205db0', '#102a68'], metal: 0, rough: 0.22, pattern: 'gzhel' },
-  circuit: { bg: ['#124c3e', '#082822'], pip: ['#eefbd4', '#b5eba5'], metal: 0, rough: 0.38, pattern: 'circuit', numerals: true },
+  circuit: { bg: ['#124c3e', '#082822'], pip: ['#eefbd4', '#b5eba5'], metal: 0, rough: 0.38, pattern: 'circuit' },
   bone: { bg: ['#f4ebd3', '#c4b38a'], pip: ['#4a3420', '#21150a'], one: ['#8a2a14', '#4a0f05'], metal: 0, rough: 0.7, pattern: 'bone' },
 };
 
@@ -210,22 +216,11 @@ export function faceCanvas(v, skin = 'ivory') {
   g.fillStyle = grad;
   g.fillRect(0, 0, s, s);
   if (sk.pattern) skinPattern(g, s, sk.pattern, v);
-  if (sk.numerals) {
-    const colors = ['#b34365', '#2388a5', '#8660b2', '#c36629', '#827127', '#237d75'];
-    g.font = 'bold 178px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(255,255,235,0.95)';
-    g.shadowColor = 'rgba(30,51,63,0.45)'; g.shadowBlur = 5; g.shadowOffsetY = 3;
-    if (skin !== 'prism') g.strokeStyle = '#101a24';
-    g.strokeText(String(v), s / 2, s / 2 + 10);
-    g.fillStyle = skin === 'prism' ? colors[v - 1] : sk.pip[0]; g.fillText(String(v), s / 2, s / 2 + 10);
-    if (v === 6) { g.shadowBlur = 0; g.fillRect(s / 2 - 28, 214, 56, 5); }
-    return c;
-  }
+  const col = sk.facePips?.[v - 1] ?? ((v === 1 && sk.one) || sk.pip);
   for (const [px, py] of PIPS[v]) {
     const r = v === 1 ? 34 : 22;
     const x = px * s, y = py * s;
     const pg = g.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r);
-    const col = v === 1 ? sk.one : sk.pip;
     pg.addColorStop(0, col[0]);
     pg.addColorStop(1, col[1]);
     g.fillStyle = pg;
